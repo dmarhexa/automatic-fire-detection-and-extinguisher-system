@@ -1,0 +1,17 @@
+{
+  "name": "smart-fire-detector",
+  "version": "1.4.0",
+  "private": true,
+  "description": "Dashboard PWA untuk Automatic Fire Detection and Extinguisher System (ESP32 + Blynk IoT).",
+  "scripts": {
+    "start": "npx --yes serve . -l 8080",
+    "build": "node scripts/build-www.js",
+    "test:e2e": "node tests/maket.test.js",
+    "build:model": "python3 blender/make_textures.py && python3 blender/build_maket.py",
+    "build:three": "cd tools/vendor-three && npm install && npm run build"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

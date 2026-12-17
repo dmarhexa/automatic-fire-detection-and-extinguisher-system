@@ -1,0 +1,7 @@
+{
+  "name": "sfd-vendor-three",
+  "private": true,
+  "description": "Membangun assets/vendor/three-sfd.min.js. Jalankan: npm install && npm run build",
+  "scripts": { "build": "esbuild entry.js --bundle --minify --format=iife --legal-comments=none --outfile=../../assets/vendor/three-sfd.min.js" },
+  "devDependencies": { "esbuild": "0.28.2", "three": "0.187.0" }
+}

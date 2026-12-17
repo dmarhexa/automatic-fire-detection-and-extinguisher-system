@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Smart Fire Detector</title>
+  <meta name="description" content="Dashboard monitoring dan kontrol Smart Fire Detector (ESP32 + Blynk IoT).">
+  <meta name="theme-color" content="#1B6F80">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fire Detector">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/maket.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/home.css">
+  <script>
+    /* Terapkan tema sebelum render agar tidak berkedip. */
+    (function () {
+      var h = document.documentElement;
+      h.classList.add('js');
+      try {
+        var p = JSON.parse(localStorage.getItem('sfd.prefs') || '{}');
+        var t = p.theme || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'dark');
+        h.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Lewati ke konten</a>
+
+  <div class="app">
+    <!-- Sidebar desktop -->
+    <aside class="sidebar" aria-label="Navigasi utama">
+      <a class="brand" href="#/dashboard">
+        <img class="brand__logo" src="assets/icons/favicon.svg" alt="" width="40" height="40">
+        <span><span class="brand__name">Smart Fire Detector</span><br><span class="brand__tag">ESP32 · Blynk IoT</span></span>
+      </a>
+      <nav class="nav" id="nav-desktop" aria-label="Halaman"></nav>
+      <div class="sidebar__foot">
+        <button class="btn btn--ghost" type="button" data-install hidden><i data-lucide="download"></i> Install aplikasi</button>
+        <p class="small muted">v<span data-version></span> · Prototipe pembelajaran</p>
+      </div>
+    </aside>
+
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand only-mobile" href="#/dashboard" aria-label="Smart Fire Detector">
+          <img class="brand__logo" src="assets/icons/favicon.svg" alt="" width="36" height="36">
+          <span class="topbar__title"><span class="brand__name">Smart Fire Detector</span></span>
+        </a>
+        <div class="topbar__title only-desktop"><span class="eyebrow">Halaman</span><div class="brand__name" id="page-title">Dashboard</div></div>
+        <div class="topbar__spacer"></div>
+        <div class="topbar__actions">
+          <span class="pill" id="conn-pill" data-state="connecting" role="status"><span class="pill__dot"></span><span id="conn-text">Menyambung…</span></span>
+          <div class="clock" aria-label="Waktu sekarang">
+            <div class="clock__time" id="clock-time">--.--.--</div>
+            <div class="clock__date" id="clock-date">&nbsp;</div>
+          </div>
+          <div class="popwrap">
+            <button class="icon-btn" id="btn-notif" type="button" aria-label="Notifikasi" aria-haspopup="true" aria-expanded="false"><i data-lucide="bell"></i><span class="dot" id="notif-dot" hidden></span></button>
+            <div class="dropdown" id="notif-panel" hidden>
+              <div class="dropdown__head"><h3>Kejadian terbaru</h3><button class="btn btn--ghost btn--sm" id="btn-sound" type="button" aria-pressed="true"><i data-lucide="volume-2"></i><span>Suara</span></button></div>
+              <ul id="notif-list"></ul>
+              <div class="stack" style="gap:8px">
+                <p class="small muted" id="notif-perm-text"></p>
+                <button class="btn btn--sm" id="btn-notif-perm" type="button">Aktifkan notifikasi browser</button>
+                <a class="btn btn--ghost btn--sm" href="#/riwayat">Buka riwayat</a>
+              </div>
+            </div>
+          </div>
+          <button class="icon-btn" id="btn-theme" type="button" aria-label="Ganti tema gelap atau terang"><i data-lucide="moon"></i></button>
+          <div class="profile" title="Identitas kelompok"><span class="profile__avatar">K6</span>Kelompok 6</div>
+        </div>
+      </header>
+
+      <div class="demo-banner" id="demo-banner" hidden>
+        <span><strong>MODE DEMO</strong> · data simulasi, tidak terhubung ke perangkat nyata</span>
+        <button class="btn btn--sm btn--light" id="btn-exit-demo" type="button">Kembali ke perangkat nyata</button>
+      </div>
+      <div class="net-banner" id="net-banner" hidden role="status"></div>
+
+      <main id="main" class="main" tabindex="-1">
+
+        <!-- ================= DASHBOARD ================= -->
+        <section class="page" id="page-dashboard" data-page="dashboard" aria-labelledby="h-dashboard">
+          <header class="page-head reveal">
+            <h1 id="h-dashboard">Automatic Fire Detection and Extinguisher System</h1>
+            <p class="muted">Kelompok 6 · UIN Salatiga · Teknologi Informasi</p>
+          </header>
+
+          <div class="alert" id="dash-alert" hidden role="alert">
+            <i data-lucide="triangle-alert"></i>
+            <div class="alert__body"><strong id="dash-alert-title"></strong><p id="dash-alert-msg"></p></div>
+            <div class="alert__actions">
+              <button class="btn btn--sm" id="dash-retry" type="button">Coba lagi</button>
+              <a class="btn btn--sm btn--ghost" href="#/pengaturan">Pengaturan</a>
+            </div>
+          </div>
+
+          <div class="card reveal" id="demo-panel" hidden style="margin-bottom:16px">
+            <div class="card__head"><h3 class="card__title"><span class="chip-icon"><i data-lucide="flask-conical"></i></span> Skenario demo</h3><span class="badge badge--demo">MODE DEMO</span></div>
+            <div class="seg" id="demo-scenarios" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"></div>
+            <p class="small muted" id="demo-desc" style="margin-top:10px"></p>
+          </div>
+
+          <a class="card mk-mini reveal" href="#/maket" aria-label="Buka Maket 3D">
+            <div class="mk__scene mk__scene--mini" id="mk-mini" data-level="nodata" aria-hidden="true"><div class="mk__stage"><div class="mk__world" id="mk-mini-world"></div></div></div>
+            <div class="mk-mini__txt"><h3 class="card__title">Maket 3D</h3><p class="muted small">Lihat posisi sensor, pompa, dan alarm secara interaktif.</p><p class="small">Status: <b id="mk-mini-level">--</b></p><span class="btn btn--sm">Buka Maket 3D</span></div>
+          </a>
+          <div class="stack" id="dash-body">
+            <article class="card status-card reveal" id="status-card" data-level="nodata" aria-live="polite">
+              <div class="status-card__icon" aria-hidden="true">
+                <i data-lucide="shield-check" class="si si--safe"></i>
+                <i data-lucide="triangle-alert" class="si si--gas"></i>
+                <i data-lucide="flame" class="si si--fire"></i>
+                <i data-lucide="wifi-off" class="si si--offline"></i>
+                <i data-lucide="cloud-off" class="si si--nodata"></i>
+              </div>
+              <div>
+                <p class="eyebrow">Status keamanan</p>
+                <h2 id="status-title" class="sk">Memuat…</h2>
+                <p id="status-desc" class="sk">Mengambil data perangkat</p>
+                <div class="status-actions">
+                  <button class="btn btn--sm btn--light" id="btn-mute" type="button" hidden><i data-lucide="volume-x"></i> Bisukan alarm</button>
+                  <a class="btn btn--sm btn--light" id="cta-settings" href="#/pengaturan" hidden>Buka Pengaturan</a>
+                  <button class="btn btn--sm btn--ghost" id="cta-demo" type="button" hidden>Coba Mode Demo</button>
+                </div>
+              </div>
+              <div class="status-card__meta">Pembaruan terakhir<strong id="status-updated" class="sk">--.--.--</strong></div>
+            </article>
+
+            <div class="grid grid--dash">
+              <!-- Gas -->
+              <article class="card card--hover reveal c-gas" id="gas-card" style="--d:60ms">
+                <div class="card__head">
+                  <h3 class="card__title"><span class="chip-icon"><i data-lucide="gauge"></i></span> Sensor gas MQ-2</h3>
+                  <span class="stale-tag">Data lama</span>
+                </div>
+                <div class="gauge" id="gauge" data-zone="ok">
+                  <svg viewBox="-14 -8 228 126" role="img" aria-label="Gauge nilai gas">
+                    <path class="gauge__bg" d="M 20 100 A 80 80 0 0 1 180 100" pathLength="100" fill="none" stroke-width="14" stroke-linecap="round"></path>
+                    <path class="gauge__val" id="gauge-val" d="M 20 100 A 80 80 0 0 1 180 100" pathLength="100" fill="none" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 100"></path>
+                    <line id="tick-warn" stroke="#F2A93B" stroke-width="3" stroke-linecap="round"></line>
+                    <line id="tick-alarm" stroke="#E74C3C" stroke-width="3" stroke-linecap="round"></line>
+                  </svg>
+                  <div class="gauge__center"><div class="gauge__num sk" id="gauge-num">--</div><div class="gauge__of">dari 4095</div></div>
+                </div>
+                <div class="gauge__legend"><span><i style="background:var(--success)"></i>Normal &lt; <span data-thr="warn"></span></span><span><i style="background:var(--orange)"></i>Waspada <span data-thr="warn"></span>–<span data-thr="alarmminus"></span></span><span><i style="background:var(--danger)"></i>Alarm ≥ <span data-thr="alarm"></span></span></div>
+                <dl class="kv gauge-info">
+                  <div class="kv__row"><dt>Skala sensor</dt><dd id="gauge-pct">--</dd></div>
+                  <div class="kv__row"><dt>Zona nilai</dt><dd id="gauge-zone">--</dd></div>
+                  <div class="kv__row"><dt>Alarm gas ESP32 (V4)</dt><dd id="gauge-alarm">--</dd></div>
+                </dl>
+              </article>
+
+              <!-- Flame -->
+              <article class="card card--hover reveal c-flame" id="flame-card" data-active="false" style="--d:120ms">
+                <div class="card__head"><h3 class="card__title"><span class="chip-icon"><i data-lucide="flame"></i></span> Sensor api</h3><span class="stale-tag">Data lama</span></div>
+                <div class="state-row">
+                  <div class="state-visual is-fire"><i data-lucide="flame"></i></div>
+                  <div class="state-text"><div class="card__value sk" id="flame-state">--</div><div class="card__sub" id="flame-changed">--</div></div>
+                </div>
+              </article>
+
+              <!-- Pompa -->
+              <article class="card card--hover reveal c-pump" id="pump-card" data-active="false" style="--d:180ms">
+                <div class="card__head"><h3 class="card__title"><span class="chip-icon"><i data-lucide="droplets"></i></span> Pompa air</h3><span class="stale-tag">Data lama</span></div>
+                <div class="state-row">
+                  <div class="water"><span class="water__wave"></span><span class="water__wave"></span><i data-lucide="droplets"></i></div>
+                  <div class="state-text">
+                    <div class="card__value sk" id="pump-state">--</div>
+                    <div class="card__sub"><span class="badge" id="pump-mode">--</span></div>
+                    <div class="card__sub" id="pump-changed">--</div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Alarm / buzzer -->
+              <article class="card card--hover reveal c-alarm" id="alarm-card" data-active="false" style="--d:240ms">
+                <div class="card__head"><h3 class="card__title"><span class="chip-icon"><i data-lucide="siren"></i></span> Alarm dan buzzer</h3><span class="stale-tag">Data lama</span></div>
+                <div class="state-row">
+                  <div class="state-visual is-alarm"><i data-lucide="siren"></i></div>
+                  <div class="state-text">
+                    <div class="card__value sk" id="alarm-state">--</div>
+                    <div class="card__sub">Buzzer manual (V5): <strong id="buzzer-state">--</strong></div>
+                    <div class="card__sub" id="alarm-changed">--</div>
+                  </div>
+                </div>
+                <div class="card__sub" style="margin-top:12px;display:flex;align-items:center;gap:10px">
+                  <span class="bars" id="sound-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+                  <span id="sound-text">Suara alarm di browser: --</span>
+                </div>
+              </article>
+
+              <!-- Perangkat -->
+              <article class="card card--hover reveal c-device" id="device-card" style="--d:300ms">
+                <div class="card__head"><h3 class="card__title"><span class="chip-icon"><i data-lucide="cloud"></i></span> Status perangkat</h3><span class="spinner" id="dev-spinner" hidden title="Mengambil data"></span></div>
+                <dl class="kv">
+                  <div class="kv__row"><dt>Perangkat ESP32</dt><dd id="dev-online">--</dd></div>
+                  <div class="kv__row"><dt>Koneksi Blynk</dt><dd id="dev-blynk">--</dd></div>
+                  <div class="kv__row"><dt>Pembaruan terakhir</dt><dd id="dev-updated">--</dd></div>
+                  <div class="kv__row"><dt>Latensi permintaan</dt><dd id="dev-latency">--</dd></div>
+                </dl>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= MAKET 3D ================= -->
+        <section class="page" id="page-maket" data-page="maket" aria-labelledby="h-maket">
+          <header class="page-head reveal"><h1 id="h-maket">Arsitektur 3D</h1><p class="muted">Tampilan isometrik maket Smart Fire Detector. Warna dan efek mengikuti data perangkat; tampilan ini hanya membaca status dan tidak mengirim perintah.</p></header>
+          <div class="mk reveal">
+            <div class="mk__main">
+              <div class="mk__scene" id="mk-scene" data-level="nodata" tabindex="0" role="group" aria-label="Maket 3D Smart Fire Detector" aria-describedby="mk-help">
+                <div class="mk__stage"><div class="mk__world" id="mk-world"></div></div>
+                <div class="mk__badge"><span class="mk__pulse"></span><b id="mk-level">--</b></div>
+                <span class="mk__demo" id="mk-demo" hidden>Data simulasi (Mode Demo)</span>
+                <div class="mk__off" id="mk-off"><div><b>Status tidak dapat dipastikan</b><p id="mk-off-msg"></p></div></div>
+                <div class="mk__tip" id="mk-tip" hidden role="status"></div>
+                <div class="mk__msg" id="mk-load" role="status">Memuat model 3D...</div>
+                <div class="mk__err" id="mk-err" hidden role="alert"><b>Model 3D gagal dimuat</b><p id="mk-err-msg"></p><button type="button" class="btn btn--sm" id="mk-retry">Coba lagi</button></div>
+              </div>
+              <p class="small muted" id="mk-help">Geser untuk memutar, cubit atau tombol +/- untuk zoom, klik dua kali untuk reset. Keyboard: panah memutar, +/- zoom, 0 reset, Esc batal.</p>
+              <div class="mk__bar" role="toolbar" aria-label="Kontrol tampilan 3D">
+                <div class="mk__grp" role="group" aria-label="Sudut pandang">
+                  <button type="button" class="btn btn--ghost btn--sm" data-preset="top">Atas</button>
+                  <button type="button" class="btn btn--ghost btn--sm" data-preset="iso">Isometrik</button>
+                  <button type="button" class="btn btn--ghost btn--sm" data-preset="front">Depan</button>
+                </div>
+                <div class="mk__grp" role="group" aria-label="Putar dan zoom">
+                  <button type="button" class="btn btn--ghost btn--sm" id="mk-left" aria-label="Putar ke kiri">&#8630;</button>
+                  <button type="button" class="btn btn--ghost btn--sm" id="mk-right" aria-label="Putar ke kanan">&#8631;</button>
+                  <button type="button" class="btn btn--ghost btn--sm" id="mk-zout" aria-label="Perkecil">&minus;</button>
+                  <button type="button" class="btn btn--ghost btn--sm" id="mk-zin" aria-label="Perbesar">+</button>
+                  <button type="button" class="btn btn--ghost btn--sm" id="mk-reset">Reset</button>
+                </div>
+                <div class="mk__grp" role="group" aria-label="Layer">
+                  <label class="mk__chk"><input type="checkbox" id="mk-ly-label" checked> Label</label>
+                  <label class="mk__chk"><input type="checkbox" id="mk-ly-fx" checked> Efek</label>
+                  <label class="mk__chk"><input type="checkbox" id="mk-ly-xray"> X-ray</label>
+                </div>
+                <div class="mk__grp">
+                  <button type="button" class="btn btn--sm" id="mk-tour-btn" aria-pressed="false">Mulai tur</button>
+                  <button type="button" class="btn btn--ghost btn--sm" id="mk-sim" disabled title="Hanya tersedia di Mode Demo">Simulasi alur</button>
+                </div>
+              </div>
+              <div class="mk__tour card" id="mk-tour" hidden aria-live="polite">
+                <p class="small muted" id="mk-tour-step"></p>
+                <h3 id="mk-tour-title"></h3>
+                <p id="mk-tour-text"></p>
+                <div class="mk__grp">
+                  <button type="button" class="btn btn--ghost btn--sm" id="mk-tour-prev">Kembali</button>
+                  <button type="button" class="btn btn--sm" id="mk-tour-next">Lanjut</button>
+                  <button type="button" class="btn btn--ghost btn--sm" id="mk-tour-stop">Tutup tur</button>
+                </div>
+              </div>
+            </div>
+            <aside class="mk__panel card" id="mk-list" data-stale="false">
+              <h2>Komponen maket</h2>
+              <p class="muted small">Pilih komponen: kamera terbang ke sana dan detailnya tampil.</p>
+              <button type="button" data-focus="gas" aria-pressed="false"><span>Sensor gas MQ-2 <small>rumah kayu</small></span><b id="mk-l-gas">--</b></button>
+              <button type="button" data-focus="flame" aria-pressed="false"><span>Sensor api <small>tiang putih</small></span><b id="mk-l-flame">--</b></button>
+              <button type="button" data-focus="pump" aria-pressed="false"><span>Pompa air <small>mangkuk + selang</small></span><b id="mk-l-pump">--</b></button>
+              <button type="button" data-focus="buzzer" aria-pressed="false"><span>Buzzer <small>indikator alarm</small></span><b id="mk-l-buzzer">--</b></button>
+              <button type="button" data-focus="lcd" aria-pressed="false"><span>LCD 16x2 <small>dinding belakang</small></span><b id="mk-l-lcd">--</b></button>
+              <div class="mk__detail" id="mk-detail" hidden>
+                <div class="mk__dhead"><h3 id="mk-d-name"></h3><button type="button" id="mk-d-close" class="btn btn--ghost btn--sm" aria-label="Tutup detail">Tutup</button></div>
+                <p id="mk-d-fn"></p>
+                <dl class="kv">
+                  <div class="kv__row"><dt>Pin ESP32</dt><dd id="mk-d-pin">--</dd></div>
+                  <div class="kv__row"><dt>Datastream</dt><dd id="mk-d-ds">--</dd></div>
+                  <div class="kv__row"><dt>Nilai saat ini</dt><dd id="mk-d-val">--</dd></div>
+                </dl>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ================= MONITORING ================= -->
+        <section class="page" id="page-monitoring" data-page="monitoring" aria-labelledby="h-monitoring">
+          <header class="page-head reveal"><h1 id="h-monitoring">Monitoring</h1><p class="muted">Riwayat nilai gas MQ-2 selama 5 menit terakhir dan pembacaan terbaru semua datastream.</p></header>
+          <div class="stack">
+            <article class="card reveal">
+              <div class="card__head"><h3 class="card__title"><span class="chip-icon"><i data-lucide="chart-line"></i></span> Nilai gas (0–4095)</h3><span class="badge" id="chart-mode">--</span></div>
+              <div class="chart-box">
+                <canvas id="gas-chart" aria-label="Grafik nilai gas lima menit terakhir" role="img"></canvas>
+                <div class="empty" id="chart-empty" style="position:absolute;inset:0;background:var(--surface);align-content:center"><i data-lucide="chart-line"></i><p>Menunggu data sensor pertama…</p></div>
+                <div class="empty" id="chart-fallback" hidden style="position:absolute;inset:0;background:var(--surface);align-content:center"><i data-lucide="triangle-alert"></i><p>Chart.js gagal dimuat. Statistik di bawah tetap berfungsi.</p></div>
+              </div>
+            </article>
+            <div class="metrics reveal">
+              <div class="metric"><div class="metric__label">Nilai tertinggi</div><div class="metric__val" id="stat-max">--</div></div>
+              <div class="metric"><div class="metric__label">Nilai terendah</div><div class="metric__val" id="stat-min">--</div></div>
+              <div class="metric"><div class="metric__label">Nilai terakhir</div><div class="metric__val" id="stat-last">--</div></div>
+              <div class="metric"><div class="metric__label">Rata-rata</div><div class="metric__val" id="stat-avg">--</div></div>
+            </div>
+            <article class="card reveal">
+              <div class="card__head"><h3 class="card__title"><span class="chip-icon"><i data-lucide="activity"></i></span> Pembacaan datastream</h3><span class="stale-tag">Data lama</span></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Pin</th><th>Fungsi</th><th>Nilai</th></tr></thead>
+                  <tbody id="raw-body"></tbody>
+                </table>
+              </div>
+              <p class="small muted" style="margin-top:12px">Ambang <span data-thr="warn"></span> dan <span data-thr="alarm"></span> pada grafik mengikuti spesifikasi proyek. Alarm gas aktual pada ESP32 memakai histeresis dan selalu dibaca dari V4, bukan disimpulkan dari angka sensor.</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- ================= KONTROL ================= -->
+        <section class="page" id="page-kontrol" data-page="kontrol" aria-labelledby="h-kontrol">
+          <header class="page-head reveal"><h1 id="h-kontrol">Kontrol Manual</h1><p class="muted">Perintah manual tidak menonaktifkan sistem otomatis ESP32. Hasil selalu dikonfirmasi dari status aktual perangkat.</p></header>
+          <div class="notice reveal" id="ctl-hint" hidden style="margin-bottom:16px"></div>
+          <div class="grid grid--two">
+            <article class="card reveal" id="pump-ctl">
+              <div class="card__head"><h3 class="card__title"><span class="chip-icon"><i data-lucide="droplets"></i></span> Pompa manual</h3><span class="badge badge--demo" data-demo-badge hidden>DEMO</span></div>
+              <dl class="kv" style="margin-bottom:16px">
+                <div class="kv__row"><dt>Status aktual pompa (V3)</dt><dd id="pump-ctl-state">--</dd></div>
+                <div class="kv__row"><dt>Perintah terakhir (V0)</dt><dd id="pump-ctl-cmd">--</dd></div>
+              </dl>
+              <div class="seg">
+                <button class="btn btn--danger" id="btn-pump-on" type="button"><i data-lucide="power"></i> ON</button>
+                <button class="btn btn--ghost" id="btn-pump-off" type="button"><i data-lucide="power"></i> OFF</button>
+              </div>
+              <p class="small muted" style="margin-top:12px">ESP32 membatasi pengoperasian pompa maksimal 30 detik, kemudian istirahat selama 10 detik.</p>
+            </article>
+            <article class="card reveal" id="buzzer-ctl" style="--d:80ms">
+              <div class="card__head"><h3 class="card__title"><span class="chip-icon"><i data-lucide="volume-2"></i></span> Buzzer manual</h3><span class="badge badge--demo" data-demo-badge hidden>DEMO</span></div>
+              <dl class="kv" style="margin-bottom:16px">
+                <div class="kv__row"><dt>Status buzzer (V5)</dt><dd id="buzzer-ctl-state">--</dd></div>
+              </dl>
+              <div class="seg">
+                <button class="btn btn--danger" id="btn-buzzer-on" type="button"><i data-lucide="volume-2"></i> ON</button>
+                <button class="btn btn--ghost" id="btn-buzzer-off" type="button"><i data-lucide="volume-x"></i> OFF</button>
+              </div>
+              <p class="small muted" style="margin-top:12px">Buzzer manual mati otomatis setelah 60 detik sesuai program ESP32. <span id="buzzer-ctl-hint"></span></p>
+            </article>
+          </div>
+        </section>
+
+        <!-- ================= RIWAYAT ================= -->
+        <section class="page" id="page-riwayat" data-page="riwayat" aria-labelledby="h-riwayat">
+          <header class="page-head reveal"><h1 id="h-riwayat">Riwayat Aktivitas</h1><p class="muted" id="log-scope">--</p></header>
+          <div class="card reveal">
+            <div class="toolbar">
+              <label class="sr-only" for="log-search">Cari aktivitas</label>
+              <input class="input" id="log-search" type="search" placeholder="Cari aktivitas…" autocomplete="off">
+              <label class="sr-only" for="log-filter">Filter jenis kejadian</label>
+              <select class="input" id="log-filter">
+                <option value="all">Semua kejadian</option>
+                <option value="api">Api</option>
+                <option value="gas">Gas</option>
+                <option value="pompa">Pompa</option>
+                <option value="perangkat">Perangkat</option>
+                <option value="perintah">Perintah manual</option>
+              </select>
+              <button class="btn btn--ghost" id="btn-log-clear" type="button"><i data-lucide="trash-2"></i> Hapus riwayat</button>
+            </div>
+            <p class="small muted" id="log-count" style="margin-bottom:14px" role="status">0 kejadian</p>
+            <ol class="timeline" id="log-list"></ol>
+            <div class="empty" id="log-empty"><i data-lucide="history"></i><p id="log-empty-text">Belum ada kejadian.</p></div>
+          </div>
+        </section>
+
+        <!-- ================= PENGATURAN ================= -->
+        <section class="page" id="page-pengaturan" data-page="pengaturan" aria-labelledby="h-pengaturan">
+          <header class="page-head reveal"><h1 id="h-pengaturan">Pengaturan</h1><p class="muted">Konfigurasi disimpan di browser perangkat ini.</p></header>
+          <div class="grid grid--two">
+            <article class="card reveal">
+              <div class="card__head"><h3 class="card__title"><span class="chip-icon"><i data-lucide="plug"></i></span> Koneksi Blynk</h3></div>
+              <form class="form" id="settings-form" autocomplete="off" novalidate>
+                <div class="field">
+                  <label for="set-connection">Cara koneksi</label>
+                  <select class="input" id="set-connection">
+                    <option value="direct">Langsung ke Blynk (token di browser)</option>
+                    <option value="proxy">Lewat proxy serverless (lebih aman)</option>
+                  </select>
+                </div>
+                <div class="field" id="grp-token">
+                  <label for="set-token">Auth Token Blynk</label>
+                  <div class="input-group">
+                    <input class="input" id="set-token" type="password" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Tempel token dari Device Info">
+                    <button class="icon-btn" id="btn-token-toggle" type="button" aria-label="Tampilkan atau sembunyikan token" aria-pressed="false"><i data-lucide="eye"></i></button>
+                  </div>
+                </div>
+                <div class="field" id="grp-proxy" hidden>
+                  <label for="set-proxy">URL proxy serverless</label>
+                  <input class="input" id="set-proxy" type="url" spellcheck="false" placeholder="https://situs-kamu.vercel.app/api/blynk">
+                  <span class="hint">Token Blynk disimpan di server proxy, bukan di browser.</span>
+                </div>
+                <div class="form-grid">
+                  <div class="field" id="grp-server">
+                    <label for="set-server">Server Blynk</label>
+                    <select class="input" id="set-server"></select>
+                  </div>
+                  <div class="field">
+                    <label for="set-interval">Interval polling (detik)</label>
+                    <input class="input" id="set-interval" type="number" min="1" max="60" step="1" inputmode="numeric">
+                  </div>
+                </div>
+                <p class="result result--err" id="set-error" hidden role="alert"></p>
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                  <button class="btn" id="btn-save" type="submit"><i data-lucide="check"></i> Simpan</button>
+                  <button class="btn btn--ghost" id="btn-test" type="button"><i data-lucide="activity"></i> Uji koneksi</button>
+                  <button class="btn btn--ghost" id="btn-clear-config" type="button"><i data-lucide="trash-2"></i> Hapus konfigurasi</button>
+                </div>
+                <div class="result" id="test-result" hidden role="status"></div>
+                <p class="notice">Jangan mempublikasikan website dengan token Blynk tertanam. Siapa pun yang memperoleh token dapat mengirim perintah ke perangkat, termasuk mengaktifkan pompa.</p>
+              </form>
+            </article>
+
+            <div class="stack">
+              <article class="card reveal" style="--d:80ms">
+                <div class="card__head"><h3 class="card__title"><span class="chip-icon"><i data-lucide="flask-conical"></i></span> Mode</h3><span class="badge" id="mode-badge">--</span></div>
+                <p class="muted small" style="margin-bottom:14px">Mode Demo memakai data simulasi untuk presentasi. Tidak memakai token dan tidak mengirim permintaan ke perangkat nyata.</p>
+                <button class="btn" id="btn-demo-toggle" type="button"></button>
+              </article>
+              <article class="card reveal" style="--d:140ms">
+                <div class="card__head"><h3 class="card__title"><span class="chip-icon"><i data-lucide="bell"></i></span> Notifikasi dan alarm</h3></div>
+                <div class="switch-row">
+                  <div><strong>Suara alarm</strong><div class="small muted">Berbunyi saat api atau gas terdeteksi, selama halaman terbuka.</div></div>
+                  <label class="switch"><input type="checkbox" id="set-sound"><span></span><span class="sr-only">Suara alarm</span></label>
+                </div>
+                <div class="switch-row">
+                  <div><strong>Notifikasi browser</strong><div class="small muted" id="notify-perm">--</div></div>
+                  <label class="switch"><input type="checkbox" id="set-notify"><span></span><span class="sr-only">Notifikasi browser</span></label>
+                </div>
+                <p class="small muted" style="margin:6px 0 12px">Notifikasi dan suara hanya bekerja saat aplikasi terbuka. Notifikasi saat aplikasi tertutup memerlukan push server dan tidak disediakan.</p>
+                <button class="btn btn--ghost btn--sm" id="btn-test-sound" type="button"><i data-lucide="volume-2"></i> Uji suara dan notifikasi</button>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TENTANG ================= -->
+        <section class="page" id="page-tentang" data-page="tentang" aria-labelledby="h-tentang">
+          <header class="page-head reveal"><h1 id="h-tentang">Tentang</h1><p class="muted">Smart Fire Detector · Kelompok 6 · UIN Salatiga · Teknologi Informasi</p></header>
+          <div class="grid grid--two">
+            <article class="card reveal">
+              <h3 style="margin-bottom:10px">Cara kerja</h3>
+              <p class="muted">Website hanya membaca dan mengirim data lewat Blynk HTTP API. Seluruh logika deteksi kebakaran, pengambilan keputusan, dan aktivasi pompa otomatis tetap dijalankan oleh ESP32. Website tidak menggantikan atau mengintervensi logika keselamatan tersebut.</p>
+              <hr class="hr" style="margin:16px 0">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Pin</th><th>Fungsi</th><th>Operasi</th></tr></thead>
+                  <tbody id="about-pins"></tbody>
+                </table>
+              </div>
+            </article>
+            <div class="stack">
+              <article class="card reveal" style="--d:80ms">
+                <h3 style="margin-bottom:10px">Aplikasi</h3>
+                <p class="muted" style="margin-bottom:14px">Versi <span data-version></span>. Aplikasi ini dapat dipasang di layar utama Android sebagai PWA.</p>
+                <button class="btn" type="button" data-install hidden><i data-lucide="download"></i> Install aplikasi</button>
+                <p class="small muted" id="install-hint">Tombol install muncul jika browser mendukung dan aplikasi belum terpasang.</p>
+              </article>
+              <article class="card reveal" style="--d:140ms">
+                <h3 style="margin-bottom:10px">Disclaimer keselamatan</h3>
+                <p class="notice">Smart Fire Detector merupakan prototipe sistem monitoring dan pemadam kebakaran otomatis berbasis IoT untuk keperluan penelitian dan pembelajaran. Sistem ini bukan pengganti detektor kebakaran maupun alat pemadam kebakaran bersertifikat.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" id="nav-bottom" aria-label="Navigasi bawah"></nav>
+  <div class="drawer-overlay" id="drawer-overlay"></div>
+  <aside class="drawer" id="drawer" aria-label="Menu" aria-hidden="true">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="brand"><img class="brand__logo" src="assets/icons/favicon.svg" alt="" width="36" height="36"><span class="brand__name">Smart Fire Detector</span></span>
+      <button class="icon-btn" id="btn-drawer-close" type="button" aria-label="Tutup menu"><i data-lucide="x"></i></button>
+    </div>
+    <nav class="nav" id="nav-drawer" aria-label="Halaman"></nav>
+    <div class="sidebar__foot">
+      <button class="btn btn--ghost" type="button" data-install hidden><i data-lucide="download"></i> Install aplikasi</button>
+    </div>
+  </aside>
+
+  <button class="scroll-top" id="scroll-top" type="button" aria-label="Kembali ke atas"><i data-lucide="arrow-up"></i></button>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div id="modal-root"></div>
+
+  <script defer src="https://unpkg.com/lucide@latest"></script>
+  <script defer src="assets/vendor/chart.umd.min.js"></script>
+  <script defer src="js/utils.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/notifications.js"></script>
+  <script defer src="js/history.js"></script>
+  <script defer src="js/state.js"></script>
+  <script defer src="js/blynk-api.js"></script>
+  <script defer src="js/demo.js"></script>
+  <script defer src="js/charts.js"></script>
+  <script defer src="js/monitoring.js"></script>
+  <script defer src="js/maket-gl.js"></script>
+  <script defer src="js/maket.js"></script>
+  <script defer src="js/dashboard.js"></script>
+  <script defer src="js/controls.js"></script>
+  <script defer src="js/settings.js"></script>
+  <script defer src="js/layout.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

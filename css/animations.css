@@ -1,0 +1,67 @@
+/* =========================================================
+   Smart Fire Detector - animations.css
+   Durasi 200-400 ms, easing natural. Semua dimatikan bila
+   pengguna memilih prefers-reduced-motion.
+   ========================================================= */
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes ripple { to { transform: scale(4); opacity: 0; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes pageIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.94) translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@keyframes wave { to { transform: rotate(360deg); } }
+@keyframes bar { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+@keyframes pulseDot { 0% { box-shadow: 0 0 0 0 currentColor; } 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+/* Perpindahan halaman */
+.page.active { animation: pageIn 320ms var(--ease) both; }
+
+/* Muncul saat masuk viewport (Intersection Observer menambah .in) */
+.js .reveal { opacity: 0; transform: translateY(16px); transition: opacity 400ms var(--ease), transform 400ms var(--ease); transition-delay: var(--d, 0ms); }
+.js .reveal.in { opacity: 1; transform: none; }
+
+/* Indikator koneksi */
+.pill[data-state="online"] .pill__dot { color: var(--success); animation: pulseDot 2s infinite; }
+.pill[data-state="connecting"] .pill__dot { animation: pulseDot 1.2s infinite; color: var(--glacier); }
+.spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent); border-right-color: transparent; display: inline-block; animation: spin .7s linear infinite; vertical-align: -2px; }
+
+/* Status api: berkedip terkontrol (bukan strobo; satu siklus 1,4 detik) */
+.status-card[data-level="fire"] { animation: fireGlow 1.4s ease-in-out infinite; }
+@keyframes fireGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, .55), var(--shadow); filter: none; }
+  50% { box-shadow: 0 0 0 14px rgba(231, 76, 60, 0), var(--shadow); filter: brightness(1.08); }
+}
+.status-card[data-level="fire"] .si--fire { animation: flameFlicker 1.4s ease-in-out infinite; }
+@keyframes flameFlicker { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+.status-card[data-level="gas"] .si--gas { animation: flameFlicker 2s ease-in-out infinite; }
+
+[data-active="true"] .state-visual.is-fire svg { animation: flameFlicker 1s ease-in-out infinite; }
+[data-active="true"] .state-visual.is-fire { animation: fireGlow 1.4s ease-in-out infinite; }
+
+/* Air pompa */
+[data-active="true"] .water__wave { animation: wave 4s linear infinite; }
+[data-active="true"] .water__wave + .water__wave { animation-duration: 6s; animation-direction: reverse; }
+
+/* Indikator suara alarm */
+.bars.on span { animation: bar .8s ease-in-out infinite; }
+.bars.on span:nth-child(2) { animation-delay: .15s; }
+.bars.on span:nth-child(3) { animation-delay: .3s; }
+.bars.on span:nth-child(4) { animation-delay: .45s; }
+
+/* Skeleton saat memuat data awal */
+.is-loading .sk {
+  color: transparent !important; border-radius: 8px; user-select: none;
+  background: linear-gradient(90deg, var(--surface-3) 25%, var(--surface-2) 50%, var(--surface-3) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite;
+}
+.is-loading .status-card .sk { background: rgba(127, 127, 127, .22); background-size: 200% 100%; }
+
+/* Transisi angka dan ganti tema */
+.theme-anim, .theme-anim *, .theme-anim *::before, .theme-anim *::after { transition: background-color 300ms var(--ease), color 300ms var(--ease), border-color 300ms var(--ease), fill 300ms, stroke 300ms !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
+  .js .reveal { opacity: 1; transform: none; }
+  .bars.on span { transform: scaleY(.7); }
+}

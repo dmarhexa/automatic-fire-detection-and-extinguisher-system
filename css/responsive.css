@@ -1,0 +1,75 @@
+/* =========================================================
+   Smart Fire Detector - responsive.css
+   Mobile-first. Ponsel: bottom nav + drawer.
+   Tablet (>=640px): dua kolom. Desktop (>=1024px): sidebar.
+   ========================================================= */
+
+.grid--dash { grid-template-columns: 1fr; }
+.status-card { grid-template-columns: 1fr; }
+.form-grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
+.toolbar { grid-template-columns: 1fr; }
+
+@media (min-width: 480px) {
+  .metrics { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* Header: sembunyikan elemen sekunder pada layar sempit agar tidak bertabrakan */
+@media (max-width: 479px) {
+  .topbar .brand__name { display: none; }
+}
+@media (min-width: 900px) {
+  .clock { display: block; }
+  .profile { display: inline-flex; }
+}
+
+@media (min-width: 640px) {
+  .main { padding: 28px 24px calc(96px + var(--safe-bottom)); }
+  .topbar { padding-left: 24px; padding-right: 24px; }
+  .grid--dash { grid-template-columns: repeat(2, 1fr); }
+  .status-card { grid-template-columns: auto 1fr auto; padding: 28px; gap: 24px; }
+  .span-2 { grid-column: span 2; }
+  .toolbar { grid-template-columns: 1fr 220px auto; align-items: center; }
+  .form-grid { grid-template-columns: 1fr 1fr; }
+  .form-grid .full { grid-column: 1 / -1; }
+  .toasts { left: auto; width: 420px; }
+  .chart-box { height: 340px; }
+}
+
+@media (min-width: 1024px) {
+  .sidebar { display: flex; }
+  .shell { margin-left: var(--sidebar-w); }
+  .topbar { padding-left: 32px; padding-right: 32px; }
+  .topbar .brand, .topbar .only-mobile { display: none; }
+  .main { padding: 32px 32px 48px; }
+  .bottom-nav, .drawer, .drawer-overlay { display: none; }
+  .scroll-top { bottom: 28px; }
+  .toasts { bottom: 24px; }
+  .grid--dash { grid-template-columns: repeat(6, 1fr); gap: 18px; }
+  .grid--dash > .c-gas { grid-column: span 3; grid-row: span 2; }
+  .grid--dash > .c-flame, .grid--dash > .c-pump { grid-column: span 3; }
+  .grid--dash > .c-alarm, .grid--dash > .c-device { grid-column: span 3; }
+  .demo-banner { top: var(--topbar-h); }
+  .grid--two { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 1280px) {
+  .grid--dash > .c-gas { grid-column: span 2; grid-row: span 2; }
+  .grid--dash > .c-flame, .grid--dash > .c-pump { grid-column: span 2; }
+  .grid--dash > .c-alarm { grid-column: span 2; }
+  .grid--dash > .c-device { grid-column: span 4; }
+}
+
+@media (max-width: 1023px) {
+  .grid--two { grid-template-columns: 1fr; }
+  .only-desktop { display: none !important; }
+}
+
+@media (max-width: 379px) {
+  .brand__tag { display: none; }
+  .metric__val { font-size: 1.25rem; }
+}
+
+@media print {
+  .sidebar, .topbar, .bottom-nav, .scroll-top, .toasts { display: none !important; }
+  .shell { margin: 0; }
+}

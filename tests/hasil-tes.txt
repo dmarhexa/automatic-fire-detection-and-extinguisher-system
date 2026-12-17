@@ -1,0 +1,19 @@
+Maket 3D - tes E2E
+  OK   model GLB dimuat, renderer GL aktif, tanpa error JS
+  OK   status data dibedakan: tidak tersedia, demo, gas, api, offline
+  OK   rotasi drag, tombol putar, zoom hingga 10x, reset
+  OK   preset kamera Atas / Isometrik / Depan
+  OK   zoom ke interior: sensor MQ-2 terlihat, atap memudar otomatis
+  OK   klik/hover model 3D memilih komponen, tooltip, panel detail
+  OK   toggle layer: label, efek, X-ray
+  OK   mode tur 5 langkah
+  OK   simulasi alur: hanya Mode Demo, tidak mengirim ke Blynk
+  OK   mini-view dashboard memakai model GL dan membuka Maket
+  OK   GLB gagal dimuat: error state informatif + cadangan CSS 3D, lalu Coba lagi
+  OK   WebGL tidak tersedia: pesan jelas + cadangan CSS 3D
+  OK   mode gelap
+  OK   layar ponsel 390x844: tanpa scroll horizontal, kanvas dan label tampil
+  OK   integritas: maket tidak punya sumber data/perintah sendiri
+  OK   PWA: service worker v1.4.0 meng-cache model + pustaka 3D
+
+16/16 lulus
